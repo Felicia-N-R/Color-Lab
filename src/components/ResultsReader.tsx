@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { APP_NAME } from "@/lib/brand";
 import { parseReport, type Report } from "@/lib/report";
+import { TopBar } from "./TopBar";
 import { summarize, type Count, type Summary } from "@/lib/summary";
 
 const outOf = ({ yes, of }: Count) => (of ? `${yes} of ${of}` : "No data yet");
@@ -165,8 +167,7 @@ export function ResultsReader() {
 
   return (
     <div className="page">
-      <header className="topbar">
-        <p className="font-display text-xl">Color Lab</p>
+      <TopBar>
         {reports.length > 0 && (
           <button
             type="button"
@@ -179,7 +180,7 @@ export function ResultsReader() {
             Clear the files
           </button>
         )}
-      </header>
+      </TopBar>
       <main className="mx-auto max-w-[66rem] space-y-10 px-2 pt-4">
         <div className="max-w-2xl space-y-4">
           <h1>Tester results</h1>
@@ -197,7 +198,7 @@ export function ResultsReader() {
             />
           </label>
           <p role="alert" className="font-bold empty:hidden">
-            {rejected.length > 0 && `Not a Color Lab results file: ${rejected.join(", ")}.`}
+            {rejected.length > 0 && `Not a results file from ${APP_NAME}: ${rejected.join(", ")}.`}
           </p>
         </div>
         {reports.length ? (

@@ -29,13 +29,24 @@ To test it with other people, see [docs/testing.md](docs/testing.md).
 3. `src/lib/seasons.ts` turns those into odds for 12 seasons, and updates them after each drape pick.
 4. `src/lib/drapes.ts` makes pairs of drapes that differ in one way only.
 
+After the result, people can:
+
+- try the palette on their own face (`src/lib/makeup.ts`)
+- find their makeup style by comparing looks on their own face (`src/lib/taste.ts`)
+- see where makeup goes for the style that suits their coloring and for their favorite (`src/lib/looks.ts`, `src/lib/placement.ts`)
+- save the palette as a card or on the device (`src/lib/card.ts`, `src/lib/saved.ts`)
+- check an item's color at `/palette` (`src/lib/match.ts`)
+
+The product name is set once, in `src/lib/brand.ts`. See [docs/competitors.md](docs/competitors.md) for why these features were chosen.
+
 ## Privacy
 
-Photos are held in memory and disappear when the tab closes. `next.config.ts` sets a security policy that stops the page contacting any other server. That also blocks the usage metrics MediaPipe tries to send to Google.
+Photos are held in memory and disappear when the tab closes. If someone chooses to keep their palette, only the season name is stored on their device. `next.config.ts` sets a security policy that stops the page contacting any other server. That also blocks the usage metrics MediaPipe tries to send to Google.
 
 ## Still to check with real people
 
 - Season positions (`seasons.ts`) and palettes (`palettes.ts`) are starting values. A color consultant should review them.
+- Makeup styles, placements and who they suit (`looks.ts`, `placement.ts`) are starting values. A makeup artist should review them.
 - Photos alone match color experts on the main season about half the time (51% on 912 held-out faces). The drape quiz has to do the rest.
 - Phones that boost color may make people read as warmer than they are.
 - Nobody has yet tested whether people can judge drapes on a phone screen.

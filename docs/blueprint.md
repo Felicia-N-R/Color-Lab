@@ -1,6 +1,6 @@
 # Glow-up website: product and AI blueprint
 
-Written 29 December 2026. Working title only: a product called GlowUp Face (glowupface.com) already sells AI colour analysis and skin scans, so choose a different name before buying a domain.
+Written 29 December 2026. Updated the same day with the [competitor benchmark](competitors.md). Already built from later steps: palette card, color check, photo try-on for lips and cheeks, the makeup placement map and the style quiz. Working title only: a product called GlowUp Face (glowupface.com) already sells AI colour analysis and skin scans, so choose a different name before buying a domain.
 
 Assumption: this may become a commercial product, so every part of the core design uses models and data that allow commercial use. If it stays a student or portfolio project, the research-only datasets in section 6 become available too.
 
@@ -30,7 +30,7 @@ Items marked **[target]**, **[estimate]** or **[design choice]** are mine, not r
 2. **Colour season.** Undertone, depth, clarity and contrast, then the top 3 of 12 seasons with percentages and the reason for each.
 3. **Drape Duel.** The user sees their own face beside two colours and picks the better one. About 8 rounds. Each answer updates the season.
 4. **Palette card.** Best lip, blush, eye, hair, clothing and jewellery colours, plus colours to use sparingly. Shareable without a selfie.
-5. **Style quiz.** Pick between looks to find a style blend, for example 60% soft girl and 40% clean girl. Also asks about time, skill, budget, and coverage or modesty preferences.
+5. **Style quiz.** Pick between looks to find a style blend, for example 60% soft girl and 40% clean girl. Also asks about time, skill, budget, and coverage or modesty preferences. *Built: 7 picks between looks on the user's own face, plus a three-step version of every look for short mornings. Budget and coverage wait for the product shelf, where they change something.*
 6. **Skin check-in.** A short quiz (oily, dry, sensitive, allergies, ingredients to avoid) plus visible cues from the photo: redness, shine, blemishes, evenness.
 7. **Product shelf.** Matching products, each with a "why this suits you" line, price, a cheaper alternative and ingredient warnings.
 
@@ -101,7 +101,7 @@ No GPU server is needed until photorealistic try-on in version 3.
 
 ## 4. The AI, model by model
 
-It is seven small parts, not one big model. Each can be tested and replaced alone.
+It is eight small parts, not one big model. Each can be tested and replaced alone.
 
 ### 4.1 Capture quality gate
 
@@ -176,13 +176,19 @@ The starting row is real: it is how often the photo step matched color experts o
 
 **Version 2 of this model:** once there are about 1,500 consented people, each labelled by 3 consultants **[estimate]**, train LightGBM on the same measurements to predict the three scores. Keep the explanations.
 
-### 4.5 Skin cues
+### 4.5 Style model
+
+The quiz starts with all seven looks equally likely. Each pick updates the odds with Bayes' rule, and the next pair is the one expected to clear up the most doubt. Looks are compared by how much eyeshadow, liner, contour, blush, lip color and shine they use, so no extra training data is needed.
+
+**Simulated only:** with fully consistent picks it finds all seven styles. With picks that wobble, the right style came first 87% of the time and in the top two 98% of the time. One mis-tap still left it in the top three in 48 of 49 cases. Real people have not tried it yet.
+
+### 4.6 Skin cues
 
 - **Version 1:** quiz answers lead. The photo adds redness (`a*` above the person's own baseline), shine, small high-redness spots, and evenness.
 - Cues are compared with the same person's earlier photos, not with other people.
 - **Version 2:** a small spot detector trained on licensed or consented photos. The well-known acne set ACNE04 is reported as academic-only, and FFHQ-Wrinkle is non-commercial.
 
-### 4.6 Look decoder: how it learns makeup
+### 4.7 Look decoder: how it learns makeup
 
 Input is one permitted photo or a few frames from a permitted tutorial.
 
@@ -208,7 +214,7 @@ Input is one permitted photo or a few frames from a permitted tutorial.
 
 To adapt a look, keep technique and placement, then move each colour to the nearest one in the user's palette.
 
-### 4.7 Recommender
+### 4.8 Recommender
 
 **Filter first:** allergies, ingredients the user avoids, budget, country, stock.
 
@@ -220,7 +226,7 @@ To adapt a look, keep technique and placement, then move each colour to the near
 - Commission never enters the score, and affiliate links are labelled.
 - After roughly 10,000 feedback events **[estimate]**, learn the weights with a LightGBM ranking model.
 
-### 4.8 Claude's role
+### 4.9 Claude's role
 
 | Job | Model | Cost per use **[estimate]** |
 |---|---|---|

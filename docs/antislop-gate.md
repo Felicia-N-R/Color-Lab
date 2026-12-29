@@ -61,7 +61,13 @@ Design Read: a guided, one-task tool for people who enjoy makeup, styled as a vi
 | Drape picks, I can't tell | Move to the next round |
 | Do 4 more rounds | Runs to round 12, then the button goes away |
 | Delete photos and start over | Returns to the first screen |
-
+| Try-on swatches | Tap puts a color on, tap again takes it off, "Take everything off" clears all |
+| Makeup map | Both styles, all eyelid options, map and blended views |
+| Find my style, Pick left, Pick right | Seven picks by mouse or keyboard, then the favorite and map update. Focus moves to the result |
+| I like them the same, Stop the quiz | Seven ties name no style. Stopping returns focus to the quiz button |
+| Short on time | Cuts the steps and the map to three |
+| Palette card, Keep on this device | Downloads a card with no photo, saves and removes the season name |
+| Season picker and color check | Opens any season, reads a tapped color, corrects shop light from a white label |
 | Tester form | Asks for missing answers, previews the file, downloads and copies it |
 | Results page | Opens many files, names a wrong one, leaves out copies, clears on request |
 

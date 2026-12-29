@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { makePair, swapped, type DrapePair } from "@/lib/drapes";
 import type { Round } from "@/lib/report";
@@ -16,10 +17,12 @@ import {
 import { combineShots, type HairKind, type Shot } from "@/lib/shots";
 import { CameraStep } from "./CameraStep";
 import { DuelStep } from "./DuelStep";
+import type { Style } from "./MakeupMap";
 import { PhotoStep } from "./PhotoStep";
 import { ResultStep } from "./ResultStep";
 import { StartStep } from "./StartStep";
 import { TesterForm } from "./TesterForm";
+import { TopBar } from "./TopBar";
 
 type Step = "start" | "camera" | "photos" | "result" | "duel";
 type Source = "camera" | "upload";
@@ -37,6 +40,8 @@ const FIRST_ROUNDS = 8;
 const EXTRA_ROUNDS = 4;
 /** Testers see this many earlier pairs again, to check the quiz itself. */
 const REPEAT_ROUNDS = 3;
+
+const NO_STYLE: Style = { favorite: null, taste: null };
 
 const askedAxes = (rounds: Round[]) =>
   rounds.filter((r) => r.repeatOf === null).map((r) => r.pair.axis);
@@ -68,6 +73,7 @@ export function ColorLab({ testing = false }: { testing?: boolean }) {
   const [shots, setShots] = useState<(Shot & { from: Source })[]>([]);
   const [result, setResult] = useState<ReturnType<typeof readShots> | null>(null);
   const [duel, setDuel] = useState<Duel | null>(null);
+  const [style, setStyle] = useState<Style>(NO_STYLE);
   const [visits, setVisits] = useState(0);
 
   const finish = (taken: typeof shots) => {
@@ -94,6 +100,7 @@ export function ColorLab({ testing = false }: { testing?: boolean }) {
     setShots([]);
     setResult(null);
     setDuel(null);
+    setStyle(NO_STYLE);
     setVisits((n) => n + 1);
     setStep("start");
   };
@@ -130,14 +137,17 @@ export function ColorLab({ testing = false }: { testing?: boolean }) {
 
   return (
     <div className="page" data-surround={neutral ? "neutral" : undefined}>
-      <header className="topbar">
-        <p className="font-display text-xl">Color Lab</p>
-        {step !== "start" && (
+      <TopBar>
+        {step === "start" ? (
+          <Link href="/palette" className="button-text">
+            Palettes
+          </Link>
+        ) : (
           <button type="button" className="button-text" onClick={startOver}>
             Delete photos and start over
           </button>
         )}
-      </header>
+      </TopBar>
 
       <main>
         {step === "start" && (
@@ -191,6 +201,8 @@ export function ColorLab({ testing = false }: { testing?: boolean }) {
             photosAgree={result.photosAgree}
             evenLight={result.evenLight}
             onDuel={openDuel}
+            style={style}
+            onStyleChange={setStyle}
           >
             {testing && duel.rounds.length > 0 && (
               <TesterForm

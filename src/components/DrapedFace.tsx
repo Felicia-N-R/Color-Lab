@@ -1,20 +1,38 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { HairKind, Shot } from "@/lib/shots";
+import { hexToLab } from "@/lib/color";
+import { applyBlush, applyLipstick } from "@/lib/makeup";
+import { makeCanvas, pixelsOf, type HairKind, type Shot } from "@/lib/shots";
 
 const SIZE = { width: 480, height: 600 };
+
+/** Paints the chosen makeup on a copy of the face. */
+function withMakeup(shot: Shot, lips?: string | null, cheeks?: string | null): HTMLCanvasElement {
+  if (!lips && !cheeks) return shot.cutout;
+  const pixels = pixelsOf(shot.cutout);
+  const { makeup, frame } = shot;
+  if (cheeks) applyBlush(pixels, makeup.cheeks, frame.faceWidth * 0.2, hexToLab(cheeks));
+  if (lips) applyLipstick(pixels, makeup.lips, hexToLab(lips), Math.max(1, frame.faceWidth * 0.006));
+  const { canvas, context } = makeCanvas(pixels.width, pixels.height);
+  context.putImageData(pixels as ImageData, 0, 0);
+  return canvas;
+}
 
 /** The user's face over a flat drape, on neutral gray. */
 export function DrapedFace({
   shot,
   hair,
   drape,
+  lips,
+  cheeks,
   label,
 }: {
   shot: Shot;
   hair: HairKind;
   drape: string;
+  lips?: string | null;
+  cheeks?: string | null;
   label: string;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -49,7 +67,8 @@ export function DrapedFace({
       context.fill();
     }
 
-    context.drawImage(shot.cutout, toX(0), toY(0), shot.cutout.width * scale, shot.cutout.height * scale);
+    const face = withMakeup(shot, lips, cheeks);
+    context.drawImage(face, toX(0), toY(0), face.width * scale, face.height * scale);
 
     const shoulder = toY(chin + faceHeight * 0.06);
     const neckline = toY(chin + faceHeight * (hair === "covered" ? 0.04 : 0.14));
@@ -64,7 +83,7 @@ export function DrapedFace({
     context.lineTo(width, height);
     context.lineTo(0, height);
     context.fill();
-  }, [shot, hair, drape]);
+  }, [shot, hair, drape, lips, cheeks]);
 
   return (
     <canvas ref={ref} {...SIZE} role="img" aria-label={label} className="block h-full w-full object-cover object-bottom" />

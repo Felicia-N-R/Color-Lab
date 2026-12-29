@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import type { Rgb } from "@/lib/color";
+import { downloadBlob } from "@/lib/download";
 import type { FaceColors } from "@/lib/measure";
 import {
   buildReport,
@@ -70,13 +71,9 @@ export function TesterForm({ shots, difference, reading, rounds, odds }: Props) 
     event.preventDefault();
     setMissing(!complete);
     if (!complete) return setStatus("");
-    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = reportFileName(report);
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    setStatus(`Saved as ${link.download}. Send it to the person who invited you.`);
+    const name = reportFileName(report);
+    downloadBlob(new Blob([text], { type: "application/json" }), name);
+    setStatus(`Saved as ${name}. Send it to the person who invited you.`);
   };
 
   const copy = async () => {

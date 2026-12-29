@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { APP_NAME } from "@/lib/brand";
 import type { HairKind } from "@/lib/shots";
 import { Compact } from "./Compact";
 import { SetupDrawing } from "./SetupDrawing";
@@ -32,7 +33,7 @@ export function StartStep({ hair, onHairChange, onStart, returning, testing }: P
   return (
     <Compact mirror={<SetupDrawing compact />}>
       <StepHeading focus={returning}>
-        {testing ? "Help test Color Lab" : "Find the colors that suit your face"}
+        {testing ? `Help test ${APP_NAME}` : "Find the colors that suit your face"}
       </StepHeading>
       {testing ? (
         <p>
@@ -43,7 +44,8 @@ export function StartStep({ hair, onHairChange, onStart, returning, testing }: P
       ) : (
         <p>
           Take two selfies, then pick your favorite from eight pairs of drapes. You get your closest
-          color seasons and a palette for makeup and clothes.
+          color seasons and a palette for makeup and clothes. There&apos;s no account, and you see your
+          whole result at the end.
         </p>
       )}
 

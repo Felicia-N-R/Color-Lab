@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { ResultsReader } from "@/components/ResultsReader";
+import { APP_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "Color Lab tester results",
+  title: `${APP_NAME} tester results`,
   robots: { index: false },
 };
 

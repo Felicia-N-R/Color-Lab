@@ -1,6 +1,16 @@
 import { deltaE, type Rgb } from "./color";
 import { findFaces, findRegions, refineFace, type Face, type FaceTools } from "./face";
-import { CHIN_TIP, FACE_OVAL, FACE_SIDE_LEFT, FACE_SIDE_RIGHT, FACE_TOP } from "./landmarks";
+import {
+  CHEEK_LEFT,
+  CHEEK_RIGHT,
+  CHIN_TIP,
+  FACE_OVAL,
+  FACE_SIDE_LEFT,
+  FACE_SIDE_RIGHT,
+  FACE_TOP,
+  LIPS_INNER,
+  LIPS_OUTER,
+} from "./landmarks";
 import {
   correctPixels,
   MASK,
@@ -29,6 +39,10 @@ export type Shot = {
   /** The face on a transparent background, color-corrected. */
   cutout: HTMLCanvasElement;
   frame: { centerX: number; top: number; chin: number; faceWidth: number };
+  /** Face points in cutout pixels, for placing makeup. */
+  landmarks: Point[];
+  /** Where makeup goes, in cutout pixels. */
+  makeup: { lips: { outer: Point[]; inner: Point[] }; cheeks: Point[] };
 };
 
 export const FRAME = { width: 720, height: 960 };
@@ -183,6 +197,17 @@ function finishShot(
       chin: landmarks[CHIN_TIP].y,
       faceWidth: Math.abs(left.x - right.x),
     },
+    landmarks,
+    makeup: {
+      lips: {
+        outer: LIPS_OUTER.map((i) => landmarks[i]),
+        inner: LIPS_INNER.map((i) => landmarks[i]),
+      },
+      cheeks: [CHEEK_LEFT, CHEEK_RIGHT].map((ids) => ({
+        x: ids.reduce((sum, i) => sum + landmarks[i].x, 0) / ids.length,
+        y: ids.reduce((sum, i) => sum + landmarks[i].y, 0) / ids.length,
+      })),
+    },
   };
 }
 
@@ -246,7 +271,8 @@ export type OpenedPhoto = { canvas: HTMLCanvasElement; face: Face };
 
 const LONGEST_SIDE = 1280;
 
-export async function openPhoto(tools: FaceTools, file: File): Promise<OpenedPhoto> {
+/** Opens a photo at a size that is quick to work with. */
+export async function openImage(file: File): Promise<HTMLCanvasElement> {
   const bitmap = await createImageBitmap(file).catch(() => {
     throw new Error("This browser can't open that file. Try a JPG or PNG.");
   });
@@ -254,6 +280,11 @@ export async function openPhoto(tools: FaceTools, file: File): Promise<OpenedPho
   const { canvas, context } = makeCanvas(Math.round(bitmap.width * scale), Math.round(bitmap.height * scale));
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
+  return canvas;
+}
+
+export async function openPhoto(tools: FaceTools, file: File): Promise<OpenedPhoto> {
+  const canvas = await openImage(file);
   const faces = findFaces(tools, canvas);
   if (!faces.length) throw new Error("No face found. Use a close-up where you face the camera.");
   if (faces.length > 1) throw new Error("That photo has more than one face. Use one with just you.");

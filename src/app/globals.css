@@ -64,7 +64,7 @@
     font-size: 1.2rem;
   }
 
-  h1:focus:not(:focus-visible) {
+  :is(h1, h2, h3):focus:not(:focus-visible) {
     outline: none;
   }
 
@@ -235,6 +235,69 @@
     border-width: 3px;
   }
 
+  .swatch {
+    border-radius: 0.6rem;
+    display: block;
+    min-height: 2.75rem;
+    padding: 0.35rem;
+    text-align: left;
+    width: 100%;
+  }
+
+  .swatch:hover {
+    background: rgb(74 14 34 / 0.08);
+  }
+
+  .swatch:active {
+    background: rgb(74 14 34 / 0.16);
+  }
+
+  .swatch[aria-pressed="true"] {
+    font-weight: 700;
+    outline: 3px solid var(--color-ink);
+  }
+
+  .choice {
+    border: 2px solid var(--color-ink);
+    border-radius: 0.9rem;
+    line-height: 1.25;
+    min-height: 3.5rem;
+    padding: 0.6rem 1.1rem;
+    text-align: left;
+  }
+
+  .choice:hover {
+    background: rgb(74 14 34 / 0.08);
+  }
+
+  .choice:active {
+    transform: translateY(2px);
+  }
+
+  .choice[aria-pressed="true"] {
+    background: var(--color-ink);
+    color: #fff;
+  }
+
+  .map-mirror {
+    background: var(--color-drape);
+    border-radius: 1.5rem;
+    overflow: hidden;
+  }
+
+  /* Stays in view while people try colors from the list beside it. */
+  .try-on-mirror {
+    background: var(--color-drape);
+    border-radius: 1.5rem;
+    margin-inline: auto;
+    max-width: 13rem;
+    overflow: hidden;
+    position: sticky;
+    top: 0.5rem;
+    width: 100%;
+    z-index: 1;
+  }
+
   .drape-choice {
     background: var(--color-drape);
     border: 3px solid #6b6b6b;
@@ -281,6 +344,16 @@
 
     .tray {
       padding: 2rem 2.25rem;
+    }
+
+    .try-on-mirror {
+      max-width: none;
+      top: 1rem;
+    }
+
+    .map-mirror {
+      position: sticky;
+      top: 1rem;
     }
 
     .hinge {

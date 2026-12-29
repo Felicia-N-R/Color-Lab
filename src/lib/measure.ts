@@ -110,6 +110,24 @@ export function readPaper(pixels: Pixels, box: Box): Paper {
   return { gains: paper.map((v) => clamp(PAPER_REFLECTANCE / v, 0.4, 6)) as Rgb };
 }
 
+/** Median color of a patch, as you see it. For items, not faces. */
+export function readColor(pixels: Pixels, box: Box, gains: Rgb = NO_CORRECTION): Lab {
+  const labs: Lab[] = [];
+  const x0 = clamp(Math.round(box.x), 0, pixels.width - 1);
+  const y0 = clamp(Math.round(box.y), 0, pixels.height - 1);
+  const x1 = clamp(Math.round(box.x + box.width), x0 + 1, pixels.width);
+  const y1 = clamp(Math.round(box.y + box.height), y0 + 1, pixels.height);
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const i = (y * pixels.width + x) * 4;
+      labs.push(
+        linearToLab([0, 1, 2].map((c) => Math.min(1, LUT[pixels.data[i + c]] * gains[c])) as Rgb),
+      );
+    }
+  }
+  return medianLab(labs);
+}
+
 type Sample = { lab: Lab; clipped: number } | null;
 
 /** Which pixels to use, from darkest (0) to lightest (1). Skips shine and shadow. */

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useState } from "react";
 import { loadFaceTools } from "@/lib/face";
 import { readPaper, type Point } from "@/lib/measure";
 import { openPhoto, paperBoxAt, pixelsOf, shootPhoto, type HairKind, type OpenedPhoto, type Shot } from "@/lib/shots";
 import { Compact } from "./Compact";
+import { PointPicker } from "./PointPicker";
 import { SetupDrawing } from "./SetupDrawing";
 import { StepHeading } from "./StepHeading";
 
@@ -17,7 +18,6 @@ type Props = {
 };
 
 export function PhotoStep({ hair, shotsTaken, onShot, onFinishEarly, onUseCamera }: Props) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [photo, setPhoto] = useState<OpenedPhoto | null>(null);
   const [marker, setMarker] = useState<Point | null>(null);
   const [busy, setBusy] = useState(false);
@@ -26,10 +26,6 @@ export function PhotoStep({ hair, shotsTaken, onShot, onFinishEarly, onUseCamera
   const box = photo && marker ? paperBoxAt(photo, marker) : null;
   const paper = photo && box ? readPaper(pixelsOf(photo.canvas), box) : null;
   const gains = paper && "gains" in paper ? paper.gains : null;
-
-  useEffect(() => {
-    if (photo && canvasRef.current) canvasRef.current.getContext("2d")?.drawImage(photo.canvas, 0, 0);
-  }, [photo]);
 
   const choose = async (file: File | undefined) => {
     if (!file) return;
@@ -58,57 +54,17 @@ export function PhotoStep({ hair, shotsTaken, onShot, onFinishEarly, onUseCamera
     }
   };
 
-  const place = (event: PointerEvent<HTMLButtonElement>) => {
-    if (!photo) return;
-    const area = event.currentTarget.getBoundingClientRect();
-    setMarker({
-      x: ((event.clientX - area.left) / area.width) * photo.canvas.width,
-      y: ((event.clientY - area.top) / area.height) * photo.canvas.height,
-    });
-  };
-
-  const nudge = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
-    if (!photo || !move) return;
-    event.preventDefault();
-    const { width, height } = photo.canvas;
-    const step = width / 40;
-    const from = marker ?? { x: width / 2, y: height / 2 };
-    setMarker({
-      x: Math.min(width, Math.max(0, from.x + move[0] * step)),
-      y: Math.min(height, Math.max(0, from.y + move[1] * step)),
-    });
-  };
-
   return (
     <Compact
       mirror={
         photo ? (
-          <button
-            type="button"
-            className="relative block w-full cursor-crosshair"
-            aria-label="Your photo. Tap the white paper, or move the marker with the arrow keys."
-            onPointerDown={place}
-            onKeyDown={nudge}
-          >
-            <canvas
-              ref={canvasRef}
-              width={photo.canvas.width}
-              height={photo.canvas.height}
-              className="block h-auto w-full"
-            />
-            {box && (
-              <span
-                className="absolute border-3 border-white outline-3 outline-black"
-                style={{
-                  left: `${(box.x / photo.canvas.width) * 100}%`,
-                  top: `${(box.y / photo.canvas.height) * 100}%`,
-                  width: `${(box.width / photo.canvas.width) * 100}%`,
-                  height: `${(box.height / photo.canvas.height) * 100}%`,
-                }}
-              />
-            )}
-          </button>
+          <PointPicker
+            image={photo.canvas}
+            label="Your photo. Tap the white paper."
+            point={marker}
+            boxes={box ? [{ box }] : []}
+            onPoint={setMarker}
+          />
         ) : (
           <SetupDrawing />
         )

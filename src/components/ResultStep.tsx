@@ -1,14 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { labToHex, type Lab } from "@/lib/color";
 import type { FaceColors } from "@/lib/measure";
-import { PALETTES, type Swatch } from "@/lib/palettes";
-import { hairWarmth, ranked, skinWarmth, type AxisReading, type Odds } from "@/lib/seasons";
+import { PALETTES } from "@/lib/palettes";
+import { seasonSlug } from "@/lib/saved";
+import { averagePosition, hairWarmth, ranked, skinWarmth, type AxisReading, type Odds } from "@/lib/seasons";
 import type { HairKind, Shot } from "@/lib/shots";
 import { Compact } from "./Compact";
 import { DrapedFace } from "./DrapedFace";
+import { KeepPalette } from "./KeepPalette";
+import { MakeupMap, type Style } from "./MakeupMap";
 import { StepHeading } from "./StepHeading";
+import { TryOn } from "./TryOn";
 
 type Props = {
   shot: Shot;
@@ -23,6 +28,8 @@ type Props = {
   photosAgree: boolean;
   evenLight: boolean;
   onDuel: () => void;
+  style: Style;
+  onStyleChange: (style: Style) => void;
   /** Shown right under the result. */
   children?: ReactNode;
 };
@@ -35,22 +42,6 @@ function describe(value: number, low: string, middle: string, high: string) {
   if (value > 0.25) return high;
   if (value < -0.25) return low;
   return middle;
-}
-
-function Swatches({ items, shape }: { items: Swatch[]; shape: string }) {
-  return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-3">
-      {items.map(([name, hex]) => (
-        <li key={name} className="w-20 text-base leading-tight">
-          <span
-            className={`mb-1.5 block border border-black/25 ${shape}`}
-            style={{ background: hex }}
-          />
-          {name}
-        </li>
-      ))}
-    </ul>
-  );
 }
 
 function AxisRow({ label, low, high, reading, summary }: {
@@ -142,6 +133,7 @@ export function ResultStep(props: Props) {
           ))}
         </ol>
 
+        {photosAgree && <p>Your two photos gave the same reading.</p>}
         {!photosAgree && (
           <p>
             {difference === null
@@ -169,46 +161,24 @@ export function ResultStep(props: Props) {
 
       <div className="mx-auto mt-12 max-w-[66rem] space-y-14 px-2">
         {roundsDone > 0 && (
-          <section aria-labelledby="palette" className="space-y-8">
-            <h2 id="palette">Your {first.season} palette</h2>
-            <div>
-              <h3 className="mb-3">Clothes near your face</h3>
-              <ul className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-5 sm:gap-3">
-                {palette.clothes.map(([name, hex]) => (
-                  <li key={name} className="text-base leading-tight">
-                    <span className="mb-1.5 block bg-ink/25 p-px ribbon">
-                      <span className="block ribbon" style={{ background: hex, height: "100%" }} />
-                    </span>
-                    {name}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              <div>
-                <h3 className="mb-3">Lips</h3>
-                <Swatches items={palette.lips} shape="bullet w-9" />
-              </div>
-              <div>
-                <h3 className="mb-3">Cheeks</h3>
-                <Swatches items={palette.cheeks} shape="size-20 rounded-full" />
-              </div>
-              <div>
-                <h3 className="mb-3">Eyes</h3>
-                <Swatches items={palette.eyes} shape="size-14 rounded-lg" />
-              </div>
-            </div>
-            <div className="flex flex-wrap items-start gap-x-16 gap-y-6">
-              <div>
-                <h3 className="mb-3">Wear sparingly near your face</h3>
-                <Swatches items={palette.sparing} shape="h-6 w-20 rounded-sm" />
-              </div>
-              <div>
-                <h3 className="mb-3">Jewelry</h3>
-                <p>{palette.metal}</p>
-              </div>
-            </div>
-          </section>
+          <>
+            <TryOn key={first.season} season={first.season} shot={shot} hair={hair} />
+            <MakeupMap
+              shot={shot}
+              season={first.season}
+              coloring={averagePosition(odds)}
+              style={props.style}
+              onStyleChange={props.onStyleChange}
+            />
+            <section aria-labelledby="keep" className="space-y-4">
+              <h2 id="keep">Take it shopping</h2>
+              <p className="max-w-prose">
+                Keep the palette on this device, or save it as a picture. When you&apos;re choosing
+                a color, <Link href={`/palette#${seasonSlug(first.season)}`} className="font-bold underline">check the item against your palette</Link>.
+              </p>
+              <KeepPalette key={first.season} season={first.season} />
+            </section>
+          </>
         )}
 
         <section aria-labelledby="measured" className="grid gap-8 pb-4 md:grid-cols-2">
