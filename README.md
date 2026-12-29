@@ -1,0 +1,42 @@
+# Color Lab
+
+The first step of the plan in [docs/blueprint.md](docs/blueprint.md): find someone's color season from two selfies and a drape quiz. Everything runs in the browser. There is no login, server or database.
+
+## Run it
+
+```
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. The first run downloads two face models (20 MB) into `public/models` and checks them against pinned checksums.
+
+Browsers only allow the camera on `localhost` or a secure (https) address, so using it on a phone means putting the site online first.
+
+To test it with other people, see [docs/testing.md](docs/testing.md).
+
+| Command | What it does |
+|---|---|
+| `npm test` | Tests the color maths, face reading and season model |
+| `npm run typecheck` | Checks types |
+| `npm run lint` | Checks code style |
+| `npm run build` | Builds for production |
+
+## How it works
+
+1. `src/lib/quality.ts` checks the camera picture before a photo is allowed.
+2. `src/lib/measure.ts` uses the white paper to cancel out the light, then reads skin, hair, eye and lip colors.
+3. `src/lib/seasons.ts` turns those into odds for 12 seasons, and updates them after each drape pick.
+4. `src/lib/drapes.ts` makes pairs of drapes that differ in one way only.
+
+## Privacy
+
+Photos are held in memory and disappear when the tab closes. `next.config.ts` sets a security policy that stops the page contacting any other server. That also blocks the usage metrics MediaPipe tries to send to Google.
+
+## Still to check with real people
+
+- Season positions (`seasons.ts`) and palettes (`palettes.ts`) are starting values. A color consultant should review them.
+- Photos alone match color experts on the main season about half the time (51% on 912 held-out faces). The drape quiz has to do the rest.
+- Phones that boost color may make people read as warmer than they are.
+- Nobody has yet tested whether people can judge drapes on a phone screen.
+- Faces have been tested from studio portraits, not from ordinary phone selfies in ordinary rooms.
