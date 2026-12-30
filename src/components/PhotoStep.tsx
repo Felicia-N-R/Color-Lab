@@ -77,7 +77,7 @@ export function PhotoStep({ hair, shotsTaken, onShot, onFinishEarly, onUseCamera
       {photo ? (
         <>
           <p>We use the paper to work out the color of your light.</p>
-          <p aria-live="polite" className="min-h-[1.45em] font-bold">
+          <p aria-live="polite" className="min-h-[1.45em] font-medium">
             {paper && ("gains" in paper ? "Paper found." : `${paper.problem} Tap another spot.`)}
           </p>
           <div className="flex flex-wrap gap-3">
@@ -97,7 +97,7 @@ export function PhotoStep({ hair, shotsTaken, onShot, onFinishEarly, onUseCamera
               : "Use a daylight photo with no makeup or filter, facing the camera, with white paper beside your cheek."}
           </p>
           <label className="block">
-            <span className="mb-2 block font-bold">{shotsTaken ? "Photo 2 of 2" : "Photo 1 of 2"}</span>
+            <span className="mb-2 block font-medium">{shotsTaken ? "Photo 2 of 2" : "Photo 1 of 2"}</span>
             <input
               key={shotsTaken}
               type="file"
@@ -116,7 +116,7 @@ export function PhotoStep({ hair, shotsTaken, onShot, onFinishEarly, onUseCamera
       )}
 
       {busy && <p role="status">Loading the face reader (34 MB on the first visit) and finding your face.</p>}
-      <p role="alert" className="font-bold empty:hidden">
+      <p role="alert" className="font-medium empty:hidden">
         {problem}
       </p>
       <button type="button" className="button-text self-start" onClick={onUseCamera}>

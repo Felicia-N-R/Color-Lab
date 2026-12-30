@@ -58,7 +58,7 @@ export function StartStep({ hair, onHairChange, onStart, returning, testing }: P
       </ul>
 
       <fieldset>
-        <legend className="mb-1 font-bold">Your hair today</legend>
+        <legend className="mb-1 font-medium">Your hair today</legend>
         <div className="flex flex-wrap gap-x-5">
           {HAIR_OPTIONS.map(({ value, label }) => (
             <label key={value} className="flex min-h-11 items-center gap-2">
@@ -95,7 +95,7 @@ export function StartStep({ hair, onHairChange, onStart, returning, testing }: P
           tab deletes them.
           {testing && " The file you save at the end has no photos in it, and you can read it first."}
         </p>
-        <p role="alert" className="pl-9 font-bold">
+        <p role="alert" className="pl-9 font-medium">
           {reminder && !agreed && "Tick the box above to continue."}
         </p>
       </div>

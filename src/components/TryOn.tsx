@@ -27,23 +27,27 @@ export function TryOn({ season, shot, hair }: { season: Season; shot: Shot; hair
         Tap a color to try it on, and tap it again to take it off. We only tint your lips and
         cheeks. Your features stay as they are.
       </p>
-      <div className="grid items-start gap-8 md:grid-cols-[20rem_1fr]">
-        <div className="try-on-mirror">
-          <DrapedFace
-            shot={shot}
-            hair={hair}
-            drape={worn.drape ?? PLAIN}
-            lips={worn.lips}
-            cheeks={worn.cheeks}
-            label={`Your face${wearing.length ? ` with ${wearing.join(" and ")}` : " without makeup"}`}
-          />
-          <button
-            type="button"
-            className="button-text block w-full bg-drape text-charcoal"
-            onClick={() => setWorn({ drape: null, lips: null, cheeks: null })}
-          >
-            Take everything off
-          </button>
+      <div className="grid items-start gap-6 md:grid-cols-[20rem_1fr] md:gap-8">
+        <div className="try-on-dock">
+          <div className="hand-mirror">
+            <div className="mirror">
+              <DrapedFace
+                shot={shot}
+                hair={hair}
+                drape={worn.drape ?? PLAIN}
+                lips={worn.lips}
+                cheeks={worn.cheeks}
+                label={`Your face${wearing.length ? ` with ${wearing.join(" and ")}` : " without makeup"}`}
+              />
+              <button
+                type="button"
+                className="button-text block w-full"
+                onClick={() => setWorn({ drape: null, lips: null, cheeks: null })}
+              >
+                Take everything off
+              </button>
+            </div>
+          </div>
         </div>
         <PaletteView season={season} worn={worn} onWear={(change) => setWorn({ ...worn, ...change })} />
       </div>

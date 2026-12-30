@@ -15,6 +15,7 @@ import { placeMakeup } from "@/lib/placement";
 import type { Position, Season } from "@/lib/seasons";
 import type { Shot } from "@/lib/shots";
 import { favoriteIn, STYLE_ROUNDS, type Taste } from "@/lib/taste";
+import { LookSteps } from "./LookSteps";
 import { PlacedFace } from "./PlacedFace";
 import { StyleQuiz } from "./StyleQuiz";
 import { StyleResult } from "./StyleResult";
@@ -118,7 +119,7 @@ export function MakeupMap({ shot, season, coloring, style, onStyleChange }: Prop
 
       <div className="mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="favorite" className="font-bold">
+          <label htmlFor="favorite" className="font-medium">
             Your favorite makeup style
           </label>
           <select
@@ -134,7 +135,7 @@ export function MakeupMap({ shot, season, coloring, style, onStyleChange }: Prop
           </select>
         </div>
         <div>
-          <label htmlFor="eyelid" className="font-bold">
+          <label htmlFor="eyelid" className="font-medium">
             Your eyelids when you look straight ahead
           </label>
           <select
@@ -174,37 +175,39 @@ export function MakeupMap({ shot, season, coloring, style, onStyleChange }: Prop
       </div>
 
       <div className="mt-6 grid items-start gap-8 md:grid-cols-[24rem_1fr]">
-        <div className="map-mirror">
-          <PlacedFace
-            shot={shot}
-            zones={zones}
-            shades={shades}
-            steps={order}
-            view={view}
-            label={
-              view === "map"
-                ? `Your face with numbered areas for ${name} makeup. The steps are listed after it.`
-                : `Your face wearing ${name} makeup.`
-            }
-          />
-          <div className="flex justify-center gap-6 bg-drape text-charcoal">
-            {(["map", "blended"] as const).map((option) => (
-              <label key={option} className="flex min-h-12 items-center gap-2">
-                <input
-                  type="radio"
-                  name="map-view"
-                  checked={view === option}
-                  onChange={() => setView(option)}
-                />
-                {option === "map" ? "Placement map" : "Blended"}
-              </label>
-            ))}
+        <div className="hand-mirror map-mirror">
+          <div className="mirror">
+            <PlacedFace
+              shot={shot}
+              zones={zones}
+              shades={shades}
+              steps={order}
+              view={view}
+              label={
+                view === "map"
+                  ? `Your face with numbered areas for ${name} makeup. The steps are listed after it.`
+                  : `Your face wearing ${name} makeup.`
+              }
+            />
+            <div className="flex justify-center gap-6">
+              {(["map", "blended"] as const).map((option) => (
+                <label key={option} className="flex min-h-12 items-center gap-2">
+                  <input
+                    type="radio"
+                    name="map-view"
+                    checked={view === option}
+                    onChange={() => setView(option)}
+                  />
+                  {option === "map" ? "Placement map" : "Blended"}
+                </label>
+              ))}
+            </div>
           </div>
         </div>
 
         <div aria-live="polite">
           <p className="max-w-prose">
-            <strong>{name}.</strong> {look.summary}{" "}
+            <strong className="font-medium">{name}.</strong> {look.summary}{" "}
             {name === suited
               ? `Your coloring reads as ${tone[0]}, ${tone[1]} and ${tone[2]}. ${look.suits}`
               : "It's your pick, so we kept its placement and used your season's colors."}
@@ -214,32 +217,7 @@ export function MakeupMap({ shot, season, coloring, style, onStyleChange }: Prop
             <input type="checkbox" checked={short} onChange={(event) => setShort(event.target.checked)} />
             Short on time? Show only the three key steps.
           </label>
-          <ol className="mt-3 space-y-4">
-            {steps.map((step, i) => (
-              <li key={step.id} className="grid grid-cols-[2rem_1fr] gap-x-3">
-                <span className="flex size-8 items-center justify-center rounded-full bg-ink font-bold text-white">
-                  {i + 1}
-                </span>
-                <div>
-                  <h3>
-                    {step.title} <span className="font-body text-base">({step.amount.toLowerCase()})</span>
-                  </h3>
-                  <p>{step.where}</p>
-                  <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-base">
-                    {step.shades.map((shade) => (
-                      <li key={shade.name} className="flex items-center gap-2">
-                        <span
-                          className="size-5 rounded-sm border border-ink/40"
-                          style={{ background: shade.hex }}
-                        />
-                        {shade.name}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <LookSteps steps={steps} />
         </div>
       </div>
     </section>

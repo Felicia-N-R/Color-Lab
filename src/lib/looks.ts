@@ -1,6 +1,7 @@
 import { hexToLab, labToHex, labToLch, type Lab } from "./color";
 import { PALETTES, type Swatch } from "./palettes";
 import { positionOf, type Position, type Season } from "./seasons";
+import { list } from "./words";
 
 export const EYELIDS = ["I see a crease", "Hooded", "Monolid", "Not sure"] as const;
 export type Eyelid = (typeof EYELIDS)[number];
@@ -119,6 +120,7 @@ export const LOOKS = {
 
 export type LookName = keyof typeof LOOKS;
 export const LOOK_NAMES = Object.keys(LOOKS) as LookName[];
+export const lookSlug = (name: LookName) => name.toLowerCase().replaceAll(" ", "-");
 export const lookNamed = (name: LookName): Look => LOOKS[name];
 
 /** The look whose colors and contrast sit closest to someone's own. */
@@ -228,9 +230,6 @@ const LIPS: Record<LipFinish, string> = {
   gradient: "Pressed into the center of your lips and blurred out toward the edges.",
   lined: "Line your natural lip edge, then fill in and blend the two.",
 };
-
-const list = (items: string[]) =>
-  items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 
 const CREASE: Record<Eyelid, string> = {
   "I see a crease": "Blend the middle shade into your crease.",

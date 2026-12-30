@@ -17,7 +17,7 @@ type Props = {
 export function DuelStep({ shot, hair, pair, round, rounds, onPick }: Props) {
   return (
     <div className="mx-auto max-w-3xl">
-      <div className="mb-4 space-y-2 px-1">
+      <div className="mb-4 space-y-2">
         <StepHeading>Which side makes your skin look clearer?</StepHeading>
         <p>Watch your face, not the fabric. Go with your first impression.</p>
       </div>
@@ -39,7 +39,7 @@ export function DuelStep({ shot, hair, pair, round, rounds, onPick }: Props) {
           </button>
         ))}
       </div>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 px-1">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p role="status">
           Round {round} of {rounds}
         </p>

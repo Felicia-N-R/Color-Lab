@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { APP_NAME } from "@/lib/brand";
 import { parseReport, type Report } from "@/lib/report";
-import { TopBar } from "./TopBar";
+import { SiteHeader } from "./SiteHeader";
 import { summarize, type Count, type Summary } from "@/lib/summary";
 
 const outOf = ({ yes, of }: Count) => (of ? `${yes} of ${of}` : "No data yet");
@@ -13,7 +13,7 @@ const number = (value: number | null, unit = "") => (value === null ? "No data y
 function Figure({ label, value, children }: { label: string; value: string; children: ReactNode }) {
   return (
     <div className="grid gap-x-8 border-t-2 border-ink/25 py-4 md:grid-cols-[16rem_1fr]">
-      <dt className="font-bold">{label}</dt>
+      <dt className="font-medium">{label}</dt>
       <dd>
         <span className="font-display text-2xl">{value}</span>
         <p className="max-w-prose">{children}</p>
@@ -167,8 +167,9 @@ export function ResultsReader() {
 
   return (
     <div className="page">
-      <TopBar>
-        {reports.length > 0 && (
+      <SiteHeader
+        focused
+        action={reports.length > 0 && (
           <button
             type="button"
             className="button-text"
@@ -180,13 +181,13 @@ export function ResultsReader() {
             Clear the files
           </button>
         )}
-      </TopBar>
-      <main className="mx-auto max-w-[66rem] space-y-10 px-2 pt-4">
+      />
+      <main id="main" className="wrap page-main space-y-10">
         <div className="max-w-2xl space-y-4">
           <h1>Tester results</h1>
           <p>Open all the files your testers sent. They are read in this browser and not uploaded.</p>
           <label className="block">
-            <span className="mb-2 block font-bold">{reports.length ? "Add more files" : "Results files"}</span>
+            <span className="mb-2 block font-medium">{reports.length ? "Add more files" : "Results files"}</span>
             <input
               type="file"
               multiple
@@ -197,7 +198,7 @@ export function ResultsReader() {
               }}
             />
           </label>
-          <p role="alert" className="font-bold empty:hidden">
+          <p role="alert" className="font-medium empty:hidden">
             {rejected.length > 0 && `Not a results file from ${APP_NAME}: ${rejected.join(", ")}.`}
           </p>
         </div>

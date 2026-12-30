@@ -16,12 +16,12 @@ export function StyleResult({ taste, headingRef }: { taste: Taste; headingRef: R
       </h3>
       {found ? (
         <>
-          <ol className="mt-3 space-y-2.5" aria-label="The styles closest to your picks">
+          <ol className="mt-3 space-y-3" aria-label="The styles closest to your picks">
             {[first, second, third].map(({ name, chance }) => (
               <li key={name}>
                 <div className="flex justify-between gap-4">
                   <span>{name}</span>
-                  <span>{Math.round(chance * 100)}%</span>
+                  <span className="lining-nums tabular-nums">{Math.round(chance * 100)}%</span>
                 </div>
                 <div className="mt-1 h-3 rounded-sm bg-white outline outline-ink" aria-hidden="true">
                   <div className="h-full rounded-sm bg-ink" style={{ width: `${chance * 100}%` }} />

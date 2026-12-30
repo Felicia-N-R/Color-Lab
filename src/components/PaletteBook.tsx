@@ -1,76 +1,79 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef } from "react";
 import { PALETTES } from "@/lib/palettes";
-import { onSavedSeasonChange, readSavedSeason, seasonFromSlug, seasonSlug } from "@/lib/saved";
-import { SEASONS, type Season } from "@/lib/seasons";
-import { CheckColor } from "./CheckColor";
+import { seasonSlug } from "@/lib/saved";
+import { useSeason } from "@/lib/useHash";
+import { Compact } from "./Compact";
 import { KeepPalette } from "./KeepPalette";
 import { PaletteView } from "./PaletteView";
-import { TopBar } from "./TopBar";
-
-const onHashChange = (listener: () => void) => {
-  window.addEventListener("hashchange", listener);
-  return () => window.removeEventListener("hashchange", listener);
-};
+import { SeasonPans } from "./SeasonPans";
+import { SeasonSelect } from "./SeasonSelect";
+import { SiteFooter } from "./SiteFooter";
+import { SiteHeader } from "./SiteHeader";
 
 /** Any season's palette, for shopping or for people who know theirs. */
 export function PaletteBook() {
-  const linked = useSyncExternalStore(onHashChange, () => seasonFromSlug(location.hash), () => null);
-  const saved = useSyncExternalStore(onSavedSeasonChange, readSavedSeason, () => null);
-  const season = linked ?? saved;
+  const season = useSeason();
+
+  // Opening a pan replaces the pans, so focus moves to the new heading.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const openedPan = useRef(false);
+  useEffect(() => {
+    if (!openedPan.current) return;
+    openedPan.current = false;
+    heading.current?.focus();
+  }, [season]);
 
   return (
     <div className="page">
-      <TopBar>
-        <Link href="/" className="button-text">
-          Find my season
-        </Link>
-      </TopBar>
-      <main className="mx-auto max-w-[66rem] space-y-14 px-2 pt-4 pb-6">
-        <div className="max-w-2xl space-y-5">
-          <h1>{season ? `${season} colors` : "Open a palette"}</h1>
-          <p>
-            {season
-              ? PALETTES[season].summary
-              : "Choose a season you already know, or find yours with two selfies."}
-          </p>
-          <div>
-            <label htmlFor="season" className="font-bold">
-              Season
-            </label>
-            <select
-              id="season"
-              className="field max-w-sm"
-              value={season ?? ""}
-              onChange={(event) => {
-                location.hash = seasonSlug(event.target.value as Season);
-              }}
-            >
-              <option value="" disabled>
-                Choose a season
-              </option>
-              {SEASONS.map((name) => (
-                <option key={name} value={name}>
-                  {name === saved ? `${name} (saved)` : name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {season && (
-          <>
-            <CheckColor season={season} />
-            <section aria-labelledby="colors" className="space-y-6">
-              <h2 id="colors">The palette</h2>
-              <PaletteView season={season} />
+      <SiteHeader />
+      <main id="main" className="wrap page-main">
+        <Compact
+          wide
+          mirror={
+            <div className="space-y-6 px-5 py-6 min-[52rem]:p-8">
+              <div>
+                <h1 ref={heading} tabIndex={-1}>
+                  {season ? `${season} colors` : "Open a palette"}
+                </h1>
+                <p className="mt-2">
+                  {season ? PALETTES[season].summary : "Choose the season you already know."}
+                </p>
+              </div>
+              {season ? (
+                <PaletteView season={season} />
+              ) : (
+                <SeasonPans
+                  onOpen={() => {
+                    openedPan.current = true;
+                  }}
+                />
+              )}
+            </div>
+          }
+        >
+          {season ? (
+            <>
+              <SeasonSelect id="season" value={season} />
               <KeepPalette key={season} season={season} />
-            </section>
-          </>
-        )}
+              <Link href={`/check#${seasonSlug(season)}`} className="button-text self-start">
+                Check a color against it
+              </Link>
+            </>
+          ) : (
+            <>
+              <h2>Don&apos;t know yours yet?</h2>
+              <p>Find it with two selfies and a few drapes.</p>
+              <Link href="/" className="button button-main self-start">
+                Find my season
+              </Link>
+            </>
+          )}
+        </Compact>
       </main>
+      <SiteFooter />
     </div>
   );
 }

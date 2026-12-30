@@ -1,4 +1,5 @@
-import { deltaE, type Rgb } from "./color";
+import { clamp, deltaE, type Rgb } from "./color";
+import { cleanEdge } from "./edges";
 import { findFaces, findRegions, refineFace, type Face, type FaceTools } from "./face";
 import {
   CHEEK_LEFT,
@@ -97,7 +98,6 @@ const STENCIL_WIDTH = 150;
  */
 function cutOut(source: Pixels, landmarks: Point[], mask: Mask | null, hair: HairKind): HTMLCanvasElement {
   const { canvas, context } = makeCanvas(source.width, source.height);
-  context.putImageData(new ImageData(source.data as Uint8ClampedArray<ArrayBuffer>, source.width, source.height), 0, 0);
 
   const chin = landmarks[CHIN_TIP];
   const top = landmarks[FACE_TOP];
@@ -170,9 +170,11 @@ function cutOut(source: Pixels, landmarks: Point[], mask: Mask | null, hair: Hai
   for (const i of FACE_OVAL) stencil.context.lineTo(landmarks[i].x * scale, landmarks[i].y * scale);
   stencil.context.fill();
 
-  context.globalCompositeOperation = "destination-in";
   context.imageSmoothingQuality = "high";
   context.drawImage(stencil.canvas, 0, 0, source.width, source.height);
+  const outline = pixelsOf(canvas).data.filter((_, i) => i % 4 === 3);
+  cleanEdge(source, outline, clamp(Math.round(faceWidth * 0.02), 3, 8));
+  context.putImageData(new ImageData(source.data as Uint8ClampedArray<ArrayBuffer>, source.width, source.height), 0, 0);
   return canvas;
 }
 

@@ -2,17 +2,12 @@
 
 import { useState } from "react";
 import { labToHex, labToLch, type Rgb } from "@/lib/color";
-import { matchColor, type Verdict } from "@/lib/match";
+import { matchColor } from "@/lib/match";
 import { readColor, readPaper, type Box, type Point } from "@/lib/measure";
 import type { Season } from "@/lib/seasons";
 import { openImage, pixelsOf } from "@/lib/shots";
+import { HEADLINES } from "./PickColor";
 import { PointPicker } from "./PointPicker";
-
-const HEADLINES: Record<Verdict, string> = {
-  match: "Good match",
-  maybe: "Worth trying on",
-  away: "Better away from your face",
-};
 
 const boxAround = (point: Point, image: HTMLCanvasElement): Box => {
   const side = Math.max(12, Math.min(image.width, image.height) * 0.05);
@@ -59,14 +54,12 @@ export function CheckColor({ season }: { season: Season }) {
 
   return (
     <section aria-labelledby="check">
-      <h2 id="check">Check a color before you buy</h2>
-      <p className="mt-2 max-w-prose">
-        Use a photo of the item or a screenshot from a shop. It stays on this device.
-      </p>
-      <div className="mt-5 grid items-start gap-8 md:grid-cols-2">
+      <h2 id="check">From a photo or screenshot</h2>
+      <p className="mt-2 max-w-prose">Your picture stays on this device.</p>
+      <div className="mt-6 grid items-start gap-8 md:grid-cols-2">
         <div className="space-y-4">
           <label className="block">
-            <span className="mb-2 block font-bold">{image ? "Check another item" : "Photo or screenshot"}</span>
+            <span className="mb-2 block font-medium">{image ? "Check another item" : "Photo or screenshot"}</span>
             <input
               type="file"
               accept="image/*"
@@ -76,11 +69,11 @@ export function CheckColor({ season }: { season: Season }) {
               }}
             />
           </label>
-          <p role="alert" className="font-bold empty:hidden">
+          <p role="alert" className="font-medium empty:hidden">
             {problem}
           </p>
           {image && (
-            <div className="overflow-hidden rounded-2xl">
+            <div className="overflow-hidden rounded-3xl">
               <PointPicker
                 image={image}
                 label={tapping === "item" ? "Tap the item's color." : "Tap something plain white."}
@@ -104,13 +97,13 @@ export function CheckColor({ season }: { season: Season }) {
                   <p className="mt-1">{result.reason}</p>
                   <dl className="mt-4 grid max-w-sm grid-cols-2 gap-4">
                     <div>
-                      <dt className="mb-1.5">This item</dt>
+                      <dt className="mb-2">This item</dt>
                       <dd className="h-20 rounded-lg border border-ink/30" style={{ background: labToHex(color) }}>
                         <span className="sr-only">{labToHex(color)}</span>
                       </dd>
                     </div>
                     <div>
-                      <dt className="mb-1.5">Your {result.nearest.name.toLowerCase()}</dt>
+                      <dt className="mb-2">Your {result.nearest.name.toLowerCase()}</dt>
                       <dd className="h-20 rounded-lg border border-ink/30" style={{ background: result.nearest.hex }}>
                         <span className="sr-only">{result.nearest.hex}</span>
                       </dd>
@@ -118,11 +111,11 @@ export function CheckColor({ season }: { season: Season }) {
                   </dl>
                 </>
               ) : (
-                <p className="font-bold">Tap a plain, evenly lit part of the item.</p>
+                <p className="font-medium">Tap a plain, evenly lit part of the item.</p>
               )}
             </div>
             <fieldset>
-              <legend className="mb-1 font-bold">What are you tapping?</legend>
+              <legend className="mb-1 font-medium">What are you tapping?</legend>
               <div className="flex flex-wrap gap-x-6">
                 {(["item", "white"] as const).map((kind) => (
                   <label key={kind} className="flex min-h-11 items-center gap-2">

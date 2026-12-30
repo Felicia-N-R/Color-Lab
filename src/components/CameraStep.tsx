@@ -29,6 +29,9 @@ function cameraProblem(error: unknown): string {
   if (name === "NotAllowedError") {
     return "Your browser blocked the camera. Allow it from the address bar, then try again.";
   }
+  if (name === "SecurityError") {
+    return "Browsers only allow the camera on a secure address. Open this site with https (or localhost on this computer), or use photos instead.";
+  }
   if (name === "NotFoundError" || name === "OverconstrainedError") return "We couldn't find a camera on this device.";
   if (name === "NotReadableError") return "Another app is using the camera. Close it, then try again.";
   return "The face reader didn't load. Check your connection, then try again.";
@@ -55,6 +58,7 @@ export function CameraStep({ hair, shotsTaken, onShot, onUsePhotos }: Props) {
 
     async function open() {
       try {
+        if (!window.isSecureContext) throw new DOMException("", "SecurityError");
         if (!navigator.mediaDevices) throw new DOMException("", "NotFoundError");
         stream = await navigator.mediaDevices.getUserMedia({
           audio: false,
@@ -162,7 +166,7 @@ export function CameraStep({ hair, shotsTaken, onShot, onUsePhotos }: Props) {
 
       {status === "failed" && (
         <div className="space-y-4">
-          <p role="alert" className="font-bold">
+          <p role="alert" className="font-medium">
             {message}
           </p>
           <button type="button" className="button button-main" onClick={retry}>
@@ -177,7 +181,7 @@ export function CameraStep({ hair, shotsTaken, onShot, onUsePhotos }: Props) {
             {checks.map((check) => (
               <li key={check.id} className="flex items-baseline justify-between gap-4">
                 <span>{check.label}</span>
-                <span className={check.ok ? "" : "font-bold"}>{check.ok ? "Good" : "Not yet"}</span>
+                <span className={check.ok ? "" : "font-medium"}>{check.ok ? "Good" : "Not yet"}</span>
               </li>
             ))}
           </ul>

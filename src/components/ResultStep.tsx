@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { labToHex, type Lab } from "@/lib/color";
+import { doubts } from "@/lib/doubts";
 import type { FaceColors } from "@/lib/measure";
 import { PALETTES } from "@/lib/palettes";
 import { seasonSlug } from "@/lib/saved";
@@ -12,6 +13,7 @@ import { Compact } from "./Compact";
 import { DrapedFace } from "./DrapedFace";
 import { KeepPalette } from "./KeepPalette";
 import { MakeupMap, type Style } from "./MakeupMap";
+import { StartOver } from "./StartOver";
 import { StepHeading } from "./StepHeading";
 import { TryOn } from "./TryOn";
 
@@ -28,6 +30,7 @@ type Props = {
   photosAgree: boolean;
   evenLight: boolean;
   onDuel: () => void;
+  onStartOver: () => void;
   style: Style;
   onStyleChange: (style: Style) => void;
   /** Shown right under the result. */
@@ -35,6 +38,14 @@ type Props = {
 };
 
 const PLAIN_CAPE = "#bcbcbc";
+
+/** The parts of the result below the compact, so nobody has to scroll to find them. */
+const PARTS = [
+  ["palette", "Try on your colors"],
+  ["map", "See where makeup goes"],
+  ["keep", "Save your palette"],
+  ["measured", "What we measured"],
+];
 
 const percent = (chance: number) => `${Math.round(chance * 100)}%`;
 
@@ -56,7 +67,7 @@ function AxisRow({ label, low, high, reading, summary }: {
   const to = position(reading.value + reading.sigma / 2);
   return (
     <div>
-      <dt className="font-bold">
+      <dt className="font-medium">
         {label}: {summary}
       </dt>
       <dd>
@@ -86,6 +97,12 @@ export function ResultStep(props: Props) {
   const palette = PALETTES[first.season];
   const close = first.chance - second.chance < 0.08;
   const drape = palette.clothes[2];
+  const warning = doubts({
+    onePhoto: difference === null,
+    photosDiffer: difference !== null && !photosAgree,
+    unevenLight: !evenLight,
+    noPaper: !usedPaper,
+  });
 
   const measured: [string, Lab | null][] = [
     ["Skin", colors.skin],
@@ -119,12 +136,12 @@ export function ResultStep(props: Props) {
             : "Photos alone can't settle a season. The drapes will narrow it down."}
         </p>
 
-        <ol className="space-y-2.5" aria-label="Your three closest seasons">
-          {top.map(({ season, chance }) => (
+        <ol className="space-y-3" aria-label="Your three closest seasons">
+          {top.map(({ season, chance }, i) => (
             <li key={season}>
-              <div className="flex justify-between gap-4 font-bold">
+              <div className={`flex justify-between gap-4 ${i ? "" : "font-bold"}`}>
                 <span>{season}</span>
-                <span>{percent(chance)}</span>
+                <span className="lining-nums tabular-nums">{percent(chance)}</span>
               </div>
               <div className="mt-1 h-3 rounded-sm bg-white" aria-hidden="true">
                 <div className="h-full rounded-sm bg-ink" style={{ width: percent(chance) }} />
@@ -134,17 +151,7 @@ export function ResultStep(props: Props) {
         </ol>
 
         {photosAgree && <p>Your two photos gave the same reading.</p>}
-        {!photosAgree && (
-          <p>
-            {difference === null
-              ? "This comes from one photo, so treat it as less certain."
-              : "Your two photos gave different skin colors, so treat this as less certain. Retake them in steadier light if you can."}
-          </p>
-        )}
-        {!evenLight && (
-          <p>One cheek was much darker than the other, so treat this as less certain. Face the light straight on next time.</p>
-        )}
-        {!usedPaper && <p>We had no white paper to correct your light, so the undertone is less certain.</p>}
+        {warning && <p>{warning}</p>}
 
         {props.canContinue && (
           <button
@@ -155,13 +162,21 @@ export function ResultStep(props: Props) {
             {roundsDone ? "Do 4 more rounds" : "Start the Drape Duel"}
           </button>
         )}
+        <StartOver className="self-start" onConfirm={props.onStartOver} />
       </Compact>
 
       {props.children}
 
-      <div className="mx-auto mt-12 max-w-[66rem] space-y-14 px-2">
+      <div className="mt-12 space-y-14">
         {roundsDone > 0 && (
           <>
+            <nav aria-label="Your result" className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+              {PARTS.map(([id, label]) => (
+                <a key={id} href={`#${id}`} className="choice flex items-center">
+                  {label}
+                </a>
+              ))}
+            </nav>
             <TryOn key={first.season} season={first.season} shot={shot} hair={hair} />
             <MakeupMap
               shot={shot}
@@ -170,11 +185,11 @@ export function ResultStep(props: Props) {
               style={props.style}
               onStyleChange={props.onStyleChange}
             />
-            <section aria-labelledby="keep" className="space-y-4">
+            <section aria-labelledby="keep" className="tray">
               <h2 id="keep">Take it shopping</h2>
               <p className="max-w-prose">
                 Keep the palette on this device, or save it as a picture. When you&apos;re choosing
-                a color, <Link href={`/palette#${seasonSlug(first.season)}`} className="font-bold underline">check the item against your palette</Link>.
+                a color, <Link href={`/check#${seasonSlug(first.season)}`} className="underline">check the item against your palette</Link>.
               </p>
               <KeepPalette key={first.season} season={first.season} />
             </section>
@@ -205,7 +220,7 @@ export function ResultStep(props: Props) {
                   lab && (
                     <li key={name} className="text-base">
                       <span
-                        className="mb-1.5 block h-12 rounded-md border border-black/25"
+                        className="mb-2 block h-12 rounded-lg border border-black/25"
                         style={{ background: labToHex(lab) }}
                       />
                       {name}

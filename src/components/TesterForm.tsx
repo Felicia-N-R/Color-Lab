@@ -33,7 +33,7 @@ function Choices<T extends string>({ legend, name, options, value, onChange }: {
 }) {
   return (
     <fieldset>
-      <legend className="mb-1 font-bold">{legend}</legend>
+      <legend className="mb-1 font-medium">{legend}</legend>
       <div className="flex flex-wrap gap-x-6">
         {options.map((option) => (
           <label key={option} className="flex min-h-11 items-center gap-2">
@@ -88,7 +88,7 @@ export function TesterForm({ shots, difference, reading, rounds, odds }: Props) 
   };
 
   return (
-    <section aria-labelledby="send" className="mx-auto mt-12 max-w-[66rem] px-2">
+    <section aria-labelledby="send" className="mt-12">
       <form className="grid max-w-2xl gap-6" onSubmit={save} noValidate>
         <div>
           <h2 id="send">Send back your results</h2>
@@ -100,7 +100,7 @@ export function TesterForm({ shots, difference, reading, rounds, odds }: Props) 
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <label htmlFor="tester-code" className="font-bold">
+            <label htmlFor="tester-code" className="font-medium">
               Tester code
             </label>
             <input
@@ -118,7 +118,7 @@ export function TesterForm({ shots, difference, reading, rounds, odds }: Props) 
             </p>
           </div>
           <div>
-            <label htmlFor="tester-device" className="font-bold">
+            <label htmlFor="tester-device" className="font-medium">
               Phone or computer
             </label>
             <input
@@ -153,7 +153,7 @@ export function TesterForm({ shots, difference, reading, rounds, odds }: Props) 
         />
 
         <div>
-          <label htmlFor="known-season" className="font-bold">
+          <label htmlFor="known-season" className="font-medium">
             Has a color consultant told you your season?
           </label>
           <select
@@ -170,7 +170,7 @@ export function TesterForm({ shots, difference, reading, rounds, odds }: Props) 
         </div>
 
         <details>
-          <summary className="min-h-11 py-2 font-bold">Read the file before you save it</summary>
+          <summary className="min-h-11 py-2 font-medium">Read the file before you save it</summary>
           <pre className="mt-2 max-h-80 overflow-auto rounded-lg bg-white p-4 text-sm" tabIndex={0}>
             {text}
           </pre>
@@ -184,7 +184,7 @@ export function TesterForm({ shots, difference, reading, rounds, odds }: Props) 
             Copy as text
           </button>
         </div>
-        <p role="status" className="font-bold empty:hidden">
+        <p role="status" className="font-medium empty:hidden">
           {missing && !complete ? "Fill in your tester code and your phone or computer first." : status}
         </p>
       </form>

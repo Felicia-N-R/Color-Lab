@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The first run downloads two face models (20 MB) into `public/models` and checks them against pinned checksums.
+Open http://localhost:3000. Use that address rather than the "Network" one Next.js prints: on the network address, buttons do nothing in development and browsers block the camera. The first run downloads two face models (20 MB) into `public/models` and checks them against pinned checksums.
 
 Browsers only allow the camera on `localhost` or a secure (https) address, so using it on a phone means putting the site online first.
 
@@ -29,13 +29,15 @@ To test it with other people, see [docs/testing.md](docs/testing.md).
 3. `src/lib/seasons.ts` turns those into odds for 12 seasons, and updates them after each drape pick.
 4. `src/lib/drapes.ts` makes pairs of drapes that differ in one way only.
 
+The pages are `/` (home), `/scan`, `/palette`, `/looks` and `/check`. The navbar and footer read them from `src/lib/pages.ts`.
+
 After the result, people can:
 
 - try the palette on their own face (`src/lib/makeup.ts`)
 - find their makeup style by comparing looks on their own face (`src/lib/taste.ts`)
 - see where makeup goes for the style that suits their coloring and for their favorite (`src/lib/looks.ts`, `src/lib/placement.ts`)
 - save the palette as a card or on the device (`src/lib/card.ts`, `src/lib/saved.ts`)
-- check an item's color at `/palette` (`src/lib/match.ts`)
+- check an item's color at `/check` (`src/lib/match.ts`)
 
 The product name is set once, in `src/lib/brand.ts`. See [docs/competitors.md](docs/competitors.md) for why these features were chosen.
 

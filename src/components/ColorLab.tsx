@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { makePair, swapped, type DrapePair } from "@/lib/drapes";
 import type { Round } from "@/lib/report";
 import {
   averagePosition,
   nextAxis,
+  ranked,
   oddsFromReading,
   readAxes,
   timesAsked,
@@ -14,15 +14,19 @@ import {
   type Axis,
   type Odds,
 } from "@/lib/seasons";
+import { coloringFrom, proportions } from "@/lib/model";
+import { shareScan } from "@/lib/session";
 import { combineShots, type HairKind, type Shot } from "@/lib/shots";
 import { CameraStep } from "./CameraStep";
 import { DuelStep } from "./DuelStep";
 import type { Style } from "./MakeupMap";
 import { PhotoStep } from "./PhotoStep";
 import { ResultStep } from "./ResultStep";
+import { SiteFooter } from "./SiteFooter";
+import { SiteHeader } from "./SiteHeader";
+import { StartOver } from "./StartOver";
 import { StartStep } from "./StartStep";
 import { TesterForm } from "./TesterForm";
-import { TopBar } from "./TopBar";
 
 type Step = "start" | "camera" | "photos" | "result" | "duel";
 type Source = "camera" | "upload";
@@ -40,6 +44,21 @@ const FIRST_ROUNDS = 8;
 const EXTRA_ROUNDS = 4;
 /** Testers see this many earlier pairs again, to check the quiz itself. */
 const REPEAT_ROUNDS = 3;
+
+type Session = {
+  step: Step;
+  hair: HairKind;
+  shots: (Shot & { from: Source })[];
+  result: ReturnType<typeof readShots> | null;
+  duel: Duel | null;
+  style: Style;
+};
+
+/**
+ * The scan in progress, so using the navbar never loses it. It lives in this
+ * tab's memory only, and closing or reloading the tab clears it.
+ */
+const kept: { scan?: Session; test?: Session } = {};
 
 const NO_STYLE: Style = { favorite: null, taste: null };
 
@@ -68,13 +87,32 @@ function readShots(shots: Shot[]) {
 }
 
 export function ColorLab({ testing = false }: { testing?: boolean }) {
-  const [step, setStep] = useState<Step>("start");
-  const [hair, setHair] = useState<HairKind>("natural");
-  const [shots, setShots] = useState<(Shot & { from: Source })[]>([]);
-  const [result, setResult] = useState<ReturnType<typeof readShots> | null>(null);
-  const [duel, setDuel] = useState<Duel | null>(null);
-  const [style, setStyle] = useState<Style>(NO_STYLE);
+  const place = testing ? "test" : "scan";
+  const [before] = useState(() => kept[place]);
+  const [step, setStep] = useState<Step>(before?.step ?? "start");
+  const [hair, setHair] = useState<HairKind>(before?.hair ?? "natural");
+  const [shots, setShots] = useState<Session["shots"]>(before?.shots ?? []);
+  const [result, setResult] = useState<Session["result"]>(before?.result ?? null);
+  const [duel, setDuel] = useState<Duel | null>(before?.duel ?? null);
+  const [style, setStyle] = useState<Style>(before?.style ?? NO_STYLE);
   const [visits, setVisits] = useState(0);
+
+  useEffect(() => {
+    kept[place] = { step, hair, shots, result, duel, style };
+  }, [place, step, hair, shots, result, duel, style]);
+
+  // Once there's a season, the looks page can draw its model like this person.
+  useEffect(() => {
+    if (!result || !duel?.rounds.length || step !== "result") return;
+    shareScan({
+      season: ranked(duel.odds)[0].season,
+      model: {
+        ...coloringFrom(result.colors),
+        ...proportions(shots[0].landmarks),
+        style: hair === "covered" ? "Covered" : "Long",
+      },
+    });
+  }, [result, duel, step, shots, hair]);
 
   const finish = (taken: typeof shots) => {
     const read = readShots(taken);
@@ -101,6 +139,7 @@ export function ColorLab({ testing = false }: { testing?: boolean }) {
     setResult(null);
     setDuel(null);
     setStyle(NO_STYLE);
+    shareScan(null);
     setVisits((n) => n + 1);
     setStep("start");
   };
@@ -137,19 +176,14 @@ export function ColorLab({ testing = false }: { testing?: boolean }) {
 
   return (
     <div className="page" data-surround={neutral ? "neutral" : undefined}>
-      <TopBar>
-        {step === "start" ? (
-          <Link href="/palette" className="button-text">
-            Palettes
-          </Link>
-        ) : (
-          <button type="button" className="button-text" onClick={startOver}>
-            Delete photos and start over
-          </button>
-        )}
-      </TopBar>
+      <SiteHeader
+        focused={neutral || testing}
+        action={
+          neutral && <StartOver onConfirm={startOver} />
+        }
+      />
 
-      <main>
+      <main id="main" className="wrap page-main">
         {step === "start" && (
           <StartStep
             key={visits}
@@ -201,6 +235,7 @@ export function ColorLab({ testing = false }: { testing?: boolean }) {
             photosAgree={result.photosAgree}
             evenLight={result.evenLight}
             onDuel={openDuel}
+            onStartOver={startOver}
             style={style}
             onStyleChange={setStyle}
           >
@@ -217,12 +252,7 @@ export function ColorLab({ testing = false }: { testing?: boolean }) {
         )}
       </main>
 
-      <footer className="mx-auto mt-12 max-w-[66rem] px-2 text-base">
-        <p>
-          Color seasons are a style guide, and consultants often disagree about them. Use yours as a
-          starting point.
-        </p>
-      </footer>
+      {!neutral && <SiteFooter />}
     </div>
   );
 }

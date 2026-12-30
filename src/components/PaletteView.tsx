@@ -18,7 +18,7 @@ function Swatches({ items, shape, grid, picked, onPick }: SwatchesProps) {
     <ul className={grid}>
       {items.map(([name, hex]) => {
         const chip = (
-          <span className={`mb-1.5 block bg-ink/30 p-px ${shape}`}>
+          <span className={`mb-2 block bg-ink/30 p-px ${shape}`}>
             <span className={`block h-full ${shape}`} style={{ background: hex }} />
           </span>
         );
@@ -47,7 +47,7 @@ function Swatches({ items, shape, grid, picked, onPick }: SwatchesProps) {
   );
 }
 
-const ROW = "flex flex-wrap gap-x-3 gap-y-3 *:w-20";
+const ROW = "flex flex-wrap gap-3 *:w-16";
 
 /** A season's colors. With `onWear`, tapping one tries it on. */
 export function PaletteView({
@@ -70,7 +70,7 @@ export function PaletteView({
         <Swatches
           items={palette.clothes}
           shape="ribbon"
-          grid="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-5 sm:gap-3"
+          grid="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5"
           picked={worn?.drape}
           onPick={pick("drape")}
         />
@@ -84,7 +84,7 @@ export function PaletteView({
           <h3 className="mb-3">Cheeks</h3>
           <Swatches
             items={palette.cheeks}
-            shape="size-18 rounded-full"
+            shape="size-16 rounded-full"
             grid={ROW}
             picked={worn?.cheeks}
             onPick={pick("cheeks")}
@@ -98,7 +98,7 @@ export function PaletteView({
           <h3 className="mb-3">Wear sparingly near your face</h3>
           <Swatches
             items={palette.sparing}
-            shape="h-8 w-18 rounded-sm"
+            shape="h-8 w-16 rounded-sm"
             grid={ROW}
             picked={worn?.drape}
             onPick={pick("drape")}

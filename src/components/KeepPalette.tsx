@@ -42,7 +42,7 @@ export function KeepPalette({ season }: { season: Season }) {
           {isSaved ? "Remove from this device" : "Keep it on this device"}
         </button>
       </div>
-      <p role="status" className="mt-3 font-bold empty:hidden">
+      <p role="status" className="mt-3 font-medium empty:hidden">
         {message}
       </p>
     </div>

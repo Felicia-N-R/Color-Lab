@@ -279,7 +279,19 @@ To adapt a look, keep technique and placement, then move each colour to the near
 
 ## 7. Theme
 
-**Idea: the site is a vanity table.** Navigation is a makeup palette where each pan is a section. Results open like a compact mirror. Drapes are ribbons.
+**Idea: the site is a vanity table.** *Built.* A scalloped awning holds the navbar. The home page is a mirror on a cherry table, with ribbons that show women from five seasons in their own colors. Results open like a compact mirror. Drapes are ribbons.
+
+| Page | What it is for |
+|---|---|
+| `/` | What the site does, the 12 palettes, the makeup map and a color to try |
+| `/scan` | Selfies, drapes and the result |
+| `/palette` | Every season's colors |
+| `/looks` | The seven looks, worn by a drawn model |
+| `/check` | Whether an item or a color suits a season |
+
+The drawn women are examples. Skin color alone does not decide a season, and the page says so.
+
+The model on `/looks` can be changed to look like anyone. After a scan it takes the person's own colors, face shape and nose width, measured against the average face that ships with MediaPipe's mesh (`src/lib/model.ts`). Only those numbers are shared between pages, in memory, and deleting the photos clears them. Hair length stays a manual choice, because selfies often cut it off. Shapes are never ranked, and none is called ideal.
 
 | Token | Colour | Use |
 |---|---|---|
@@ -292,6 +304,8 @@ To adapt a look, keep technique and placement, then move each colour to the near
 Contrast checked: text on cream 14.1:1, text on pink 10.4:1, white on cherry 6.8:1.
 
 **Important:** the scan, drape and try-on screens must be neutral grey, not pink. A pink surround makes skin look greener and would bias every answer. The girly styling frames the experience and stops at the edge of the mirror.
+
+**Photo edges:** the cut-out follows the real hair line and takes the old background's color out of it, because a tinted rim right beside the face would bias every color choice. Against a busy background it falls back to the face outline, so a plain wall still gives the cleanest edge.
 
 **Voice:** a kind friend at the mirror. "This brings out your eyes", never "this hides your flaws".
 
